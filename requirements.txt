@@ -2,3 +2,4 @@ Django>=5.2
 Pillow>=10.0
 psycopg[binary]>=3.2
 dj-database-url>=2.2
+cloudinary

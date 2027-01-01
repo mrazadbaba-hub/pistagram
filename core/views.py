@@ -1,3 +1,6 @@
+import os
+import cloudinary
+import cloudinary.uploader
 import base64,binascii,re,secrets,time,json
 from pathlib import Path
 from django.conf import settings
@@ -25,15 +28,47 @@ def public(u):
 def notify(target,actor,body):
  if target.id!=actor.id:Notification.objects.create(user=target,actor=actor,body=body,created=time.time())
 def save_media(value):
- if not isinstance(value,str) or ',' not in value:raise ValueError('Select a photo or video.')
- head,b64=value.split(',',1)
- if head not in TYPES:raise ValueError('Use JPG, PNG, WebP, MP4 or WebM.')
- try:raw=base64.b64decode(b64,validate=True)
- except (binascii.Error,ValueError):raise ValueError('Invalid media file.')
- if not raw or len(raw)>15*1024*1024:raise ValueError('Media must be under 15 MB.')
- ext,kind=TYPES[head];Path(settings.MEDIA_ROOT).mkdir(parents=True,exist_ok=True);name=secrets.token_hex(16)+ext
- (Path(settings.MEDIA_ROOT)/name).write_bytes(raw)
- return settings.MEDIA_URL+name,kind
+    if not isinstance(value, str) or ',' not in value:
+        raise ValueError('Select a photo or video.')
+
+    head, b64 = value.split(',', 1)
+
+    if head not in TYPES:
+        raise ValueError('Use JPG, PNG, WebP, MP4 or WebM.')
+
+    try:
+        raw = base64.b64decode(b64, validate=True)
+    except (binascii.Error, ValueError):
+        raise ValueError('Invalid media file.')
+
+    if not raw or len(raw) > 3 * 1024 * 1024:
+        raise ValueError('Media must be under 3 MB.')
+
+    cloudinary.config(
+        cloud_name=os.environ.get('CLOUDINARY_CLOUD_NAME'),
+        api_key=os.environ.get('CLOUDINARY_API_KEY'),
+        api_secret=os.environ.get('CLOUDINARY_API_SECRET'),
+        secure=True
+    )
+
+    if not all([
+        os.environ.get('CLOUDINARY_CLOUD_NAME'),
+        os.environ.get('CLOUDINARY_API_KEY'),
+        os.environ.get('CLOUDINARY_API_SECRET')
+    ]):
+        raise ValueError('Cloudinary credentials are not configured.')
+
+    ext, kind = TYPES[head]
+    resource_type = 'image' if kind == 'image' else 'video'
+
+    try:
+        result = cloudinary.uploader.upload(
+            value,
+            resource_type=resource_type
+        )
+        return result['secure_url'], kind
+    except Exception:
+        raise ValueError('Cloudinary upload failed. Please try again.')
 
 @csrf_exempt
 @require_POST
