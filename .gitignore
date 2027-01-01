@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+db.sqlite3
+pistagram.db
+*.sqlite3
+.snapshots/
+.venv/
+venv/
+uploads/
+staticfiles/
+.env
