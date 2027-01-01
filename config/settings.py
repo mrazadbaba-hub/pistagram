@@ -6,6 +6,7 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
     'my-pistagram-ataqjrtq-azad-baba.vercel.app',
+    'pistagram-bke25p9ud-azad-baba.vercel.app',
 ]
 INSTALLED_APPS = [
     'django.contrib.admin',
