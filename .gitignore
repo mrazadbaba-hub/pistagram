@@ -9,3 +9,21 @@ venv/
 uploads/
 staticfiles/
 .env
+# Python virtual environment
+.venv/
+# Local databases
+pistagram.db
+db.sqlite3
+*.sqlite3
+# Backups and snapshots
+.snapshots/
+# Environment and secrets
+.env
+.env.*
+# Python cache
+__pycache__/
+*.py[cod]
+# User uploads
+uploads/
+# Deployment files
+staticfiles/
